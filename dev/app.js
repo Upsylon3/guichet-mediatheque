@@ -1261,11 +1261,22 @@ function calendar() {
       b.title = 'Au-delà de J+15 : confirmation nécessaire pour inscrire';
     }
     b.textContent = n;
-    b.setAttribute('aria-label', [labelDate(date), ...summaries].join(' · '));
+    // Le nom reprend d’abord le texte affiché, dans l’ordre, pour la commande
+    // vocale (WCAG 2.5.3), puis précise le mois, l’année et le jour de la semaine.
+    const when = new Date(date + 'T12:00:00');
+    b.setAttribute(
+      'aria-label',
+      [n, ...summaries].join(' · ') +
+        (summaries.length ? ' · ' : ' ') +
+        when.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }) +
+        ', ' +
+        when.toLocaleDateString('fr-FR', { weekday: 'long' }),
+    );
     for (const summary of summaries) {
       const s = document.createElement('small');
       s.textContent = summary;
-      b.append(s);
+      // L’espace, invisible avant un bloc, sépare les mots pour les outils.
+      b.append(' ', s);
     }
     b.onclick = () => selectActivityDate(date, true);
     b.onkeydown = (e) => {
@@ -2016,6 +2027,7 @@ function render() {
   renderTemplates();
   if (!admin()) {
     $('statsTable').replaceChildren();
+    scrollableByKeyboard($('statsTable'), false);
     $('statsSummary').textContent = '';
     statsRows = [];
   }
@@ -2611,6 +2623,19 @@ function renderStats() {
   }
   t.append(body);
   $('statsTable').replaceChildren(t);
+  scrollableByKeyboard($('statsTable'), true);
+}
+// Un tableau large sans bouton doit pouvoir défiler au clavier (WCAG 2.1.1).
+function scrollableByKeyboard(wrap, on) {
+  if (on) {
+    wrap.tabIndex = 0;
+    wrap.setAttribute('role', 'region');
+    wrap.setAttribute('aria-label', 'Tableau des statistiques');
+  } else {
+    wrap.removeAttribute('tabindex');
+    wrap.removeAttribute('role');
+    wrap.removeAttribute('aria-label');
+  }
 }
 let adminSection = 'postes';
 const adminLabels = {

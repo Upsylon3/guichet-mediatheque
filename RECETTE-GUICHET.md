@@ -63,3 +63,23 @@ Les 120 fiches et les 100 activités d’essai ont été archivées dans `guiche
 ## Sauvegarde des inscriptions et événements
 
 Le 19 novembre 2026, le compte de sauvegarde a créé une copie chiffrée depuis Supabase via TLS vérifié. La base active était vide. La tâche quotidienne du Planificateur Windows a terminé avec le code `0`. Dans PostgreSQL embarqué, le rôle de sauvegarde a reçu un refus de lecture des notes et d’écriture des activités. La copie chiffrée d’un jeu fictif a exclu une séance hors période. Après déchiffrement et restauration sur le schéma migré dans une instance isolée, l’inscription est de nouveau reliée à sa séance et à sa carte. [Procédure de restauration](EXPLOITATION.md#contrôler-et-restaurer-une-sauvegarde)
+
+## Audit d’accessibilité du 14 décembre 2026
+
+Audit de la démonstration locale aux données fictives, sous Chromium. axe-core 4.14 applique les règles WCAG 2.0, 2.1 et 2.2 de niveaux A et AA à 48 états : Jeux de société, Jeux vidéo, Animations, Usagers, Statistiques, Administration, Corbeille, la page de connexion et les fenêtres Inscrire (JV), Inscription rapide, Fiche usager et Nouvelle animation, en modes clair et sombre, sur bureau et à 360 px. S’y ajoutent l’ordre de tabulation, le focus visible, l’ouverture et la fermeture des fenêtres au clavier, l’affichage à 320 px (équivalent d’un zoom à 400 %), le contraste des contours de champs, les titres, les régions et les zones d’annonce.
+
+Défauts corrigés :
+
+- **Jours du calendrier (WCAG 2.5.3).** Le nom lu, par exemple « 14/11/2026 · 40 réservation(s) », ne reprenait pas le numéro affiché ; la commande vocale ne trouvait pas le jour. Le nom devient « 14 · 40 réservation(s) · novembre 2026, samedi ».
+- **Tableau des statistiques (WCAG 2.1.1).** À 360 px, le tableau défilait sans élément atteignable au clavier. Il devient une région nommée qui reçoit le focus et défile aux flèches.
+- **Fenêtres à 320 px (WCAG 1.4.10).** La liste des séances élargissait l’Inscription rapide de 341 px au-delà de l’écran, Nouvelle animation de 14 px. Les champs se resserrent désormais dans la fenêtre.
+- **Contour des champs (WCAG 1.4.11).** Le contraste était de 1,6:1 en mode clair et 2,0:1 en mode sombre. Une couleur dédiée atteint au moins 3,5:1 en mode clair et 3,7:1 en mode sombre, page de connexion comprise.
+
+Après correction, axe ne relève aucune violation sur les 48 états. `tests/accessibilite.test.cjs`, exécuté par la CI, vérifie les quatre corrections et échoue sur la version précédente. Chaque arrêt de tabulation affiche un focus visible dans les deux thèmes. Les fenêtres sont modales : le focus y entre à l’ouverture, Échap les ferme et le rend au bouton d’origine. Aucun écran ne défile horizontalement à 320 px.
+
+Améliorations recommandées, non bloquantes :
+
+- Chaque jour du calendrier est un arrêt de tabulation, soit une trentaine d’arrêts avant les formulaires. Un seul arrêt, complété par les flèches déjà gérées, raccourcirait le parcours au clavier.
+- Les liens Catalogue du réseau et V-smart s’ouvrent dans un nouvel onglet signalé seulement par « ↗ ». Le lecteur d’écran pourrait l’annoncer.
+
+Restent à vérifier sur les postes du guichet : un lecteur d’écran réel (NVDA sous Windows), le zoom du navigateur à 200 % sur les écrans utilisés et la saisie à la douchette suivie du clavier.
