@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr"><meta charset="utf-8" /><meta name="referrer" content="no-referrer" /><meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'none'; script-src 'sha256-XaGmUDvTd6PwdIQVRswPAB06rwgqLoghH/QCPhG8v8g=' 'self'; style-src 'sha256-Z9BPewwEAjG7gsicXyhivrYD9DWv7Xl1x2hA4LcFC0s=' 'self'; connect-src 'self' https://tmsmjerslmogjhyzkfrn.supabase.co; form-action 'none'; base-uri 'none'; object-src 'none'"/><meta name="viewport" content="width=device-width,initial-scale=1" /><title>Ludion · Guichet médiathèque</title>
+    content="default-src 'none'; script-src 'sha256-fj+NfqHdKzx6mJU0Q8pAGPKm5MdktwP+19Gc+VBvPaE=' 'self'; style-src 'sha256-W0xO6ykwtIUfdmiLjKj8hRFpx1zNOh6KdbgOna28ebo=' 'self'; connect-src 'self' https://tmsmjerslmogjhyzkfrn.supabase.co; form-action 'none'; base-uri 'none'; object-src 'none'"/><meta name="viewport" content="width=device-width,initial-scale=1" /><title>Ludion · Guichet médiathèque</title>
   <!-- Structure commune aux deux versions ; modifier ce modèle puis reconstruire les pages. -->
   <style>
     * {
@@ -267,6 +267,8 @@ td:last-child button {
   --ink: #172e43;
   --muted: #526270;
   --border: #d2c8b8;
+  /* Contour des champs : au moins 3:1 sur --surface et --bg (WCAG 1.4.11). */
+  --field-border: #887a69;
   --accent: #255770;
   --active: #e1ebe9;
   --sidebar: #172e48;
@@ -283,6 +285,7 @@ td:last-child button {
   --ink: #f4ecdb;
   --muted: #b4c2cb;
   --border: #485865;
+  --field-border: #71838f;
   --accent: #a5cfe0;
   --active: #284453;
   --sidebar: #0e1823;
@@ -511,7 +514,7 @@ body:has(#login:not([hidden])) {
 }
 #adminLoginFields input {
   width: 100%;
-  border-color: var(--border);
+  border-color: var(--field-border);
   background: var(--bg);
   color: var(--ink);
 }
@@ -646,6 +649,16 @@ textarea {
   color: var(--ink);
   border-color: var(--border);
   border-radius: 4px;
+}
+input,
+select,
+textarea {
+  border-color: var(--field-border);
+}
+/* Une longue option ne doit pas élargir une fenêtre au-delà de l’écran (WCAG 1.4.10). */
+dialog form > *,
+label > * {
+  min-width: 0;
 }
 button.primary,
 button[aria-pressed='true'] {
@@ -976,7 +989,7 @@ dialog {
   overflow-wrap: anywhere;
 }
 
-</style><link rel="stylesheet" href="./app.css?v=38faab6cac25507e">
+</style><link rel="stylesheet" href="./app.css?v=0455fb6fe934b9a1">
   <section id="access"><form id="login" aria-labelledby="entryTitle">
 <div class="entryIntro">
   <span class="libraryMark" aria-hidden="true"></span>
@@ -1074,4 +1087,4 @@ dialog {
     <p id="notice" role="status"></p><section id="pending" hidden><h2>Fiches à compléter</h2>
       <form id="identity"><div class="fields"><label>Carte<select name="reader" required></select></label></div><div class="actions"><button>Compléter la fiche</button></div></form></section></main>
   <dialog id="modal" aria-labelledby="heading"><div class="bar"><h2 id="heading"></h2><button id="close" aria-label="Fermer">×</button></div><div id="body"></div></dialog>
-  <script src="./directory.js?v=1facb2ad7c29d5ef"></script><script src="./app.js?v=09c9213c377006ac"></script></html>
+  <script src="./directory.js?v=1facb2ad7c29d5ef"></script><script src="./app.js?v=882350d47971bcba"></script></html>

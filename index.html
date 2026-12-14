@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr"><meta charset="utf-8" /><meta name="referrer" content="no-referrer" /><meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'none'; script-src 'sha256-XaGmUDvTd6PwdIQVRswPAB06rwgqLoghH/QCPhG8v8g='; style-src 'sha256-Z9BPewwEAjG7gsicXyhivrYD9DWv7Xl1x2hA4LcFC0s='; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"/><meta name="viewport" content="width=device-width,initial-scale=1" /><title>Ludion · Guichet médiathèque</title>
+    content="default-src 'none'; script-src 'sha256-fj+NfqHdKzx6mJU0Q8pAGPKm5MdktwP+19Gc+VBvPaE='; style-src 'sha256-W0xO6ykwtIUfdmiLjKj8hRFpx1zNOh6KdbgOna28ebo='; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"/><meta name="viewport" content="width=device-width,initial-scale=1" /><title>Ludion · Guichet médiathèque</title>
   <!-- Structure commune aux deux versions ; modifier ce modèle puis reconstruire les pages. -->
   <style>
     * {
@@ -267,6 +267,8 @@ td:last-child button {
   --ink: #172e43;
   --muted: #526270;
   --border: #d2c8b8;
+  /* Contour des champs : au moins 3:1 sur --surface et --bg (WCAG 1.4.11). */
+  --field-border: #887a69;
   --accent: #255770;
   --active: #e1ebe9;
   --sidebar: #172e48;
@@ -283,6 +285,7 @@ td:last-child button {
   --ink: #f4ecdb;
   --muted: #b4c2cb;
   --border: #485865;
+  --field-border: #71838f;
   --accent: #a5cfe0;
   --active: #284453;
   --sidebar: #0e1823;
@@ -511,7 +514,7 @@ body:has(#login:not([hidden])) {
 }
 #adminLoginFields input {
   width: 100%;
-  border-color: var(--border);
+  border-color: var(--field-border);
   background: var(--bg);
   color: var(--ink);
 }
@@ -646,6 +649,16 @@ textarea {
   color: var(--ink);
   border-color: var(--border);
   border-radius: 4px;
+}
+input,
+select,
+textarea {
+  border-color: var(--field-border);
+}
+/* Une longue option ne doit pas élargir une fenêtre au-delà de l’écran (WCAG 1.4.10). */
+dialog form > *,
+label > * {
+  min-width: 0;
 }
 button.primary,
 button[aria-pressed='true'] {
@@ -3213,11 +3226,22 @@ function calendar() {
       b.title = 'Au-delà de J+15 : confirmation nécessaire pour inscrire';
     }
     b.textContent = n;
-    b.setAttribute('aria-label', [labelDate(date), ...summaries].join(' · '));
+    // Le nom reprend d’abord le texte affiché, dans l’ordre, pour la commande
+    // vocale (WCAG 2.5.3), puis précise le mois, l’année et le jour de la semaine.
+    const when = new Date(date + 'T12:00:00');
+    b.setAttribute(
+      'aria-label',
+      [n, ...summaries].join(' · ') +
+        (summaries.length ? ' · ' : ' ') +
+        when.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }) +
+        ', ' +
+        when.toLocaleDateString('fr-FR', { weekday: 'long' }),
+    );
     for (const summary of summaries) {
       const s = document.createElement('small');
       s.textContent = summary;
-      b.append(s);
+      // L’espace, invisible avant un bloc, sépare les mots pour les outils.
+      b.append(' ', s);
     }
     b.onclick = () => selectActivityDate(date, true);
     b.onkeydown = (e) => {
@@ -3968,6 +3992,7 @@ function render() {
   renderTemplates();
   if (!admin()) {
     $('statsTable').replaceChildren();
+    scrollableByKeyboard($('statsTable'), false);
     $('statsSummary').textContent = '';
     statsRows = [];
   }
@@ -4563,6 +4588,19 @@ function renderStats() {
   }
   t.append(body);
   $('statsTable').replaceChildren(t);
+  scrollableByKeyboard($('statsTable'), true);
+}
+// Un tableau large sans bouton doit pouvoir défiler au clavier (WCAG 2.1.1).
+function scrollableByKeyboard(wrap, on) {
+  if (on) {
+    wrap.tabIndex = 0;
+    wrap.setAttribute('role', 'region');
+    wrap.setAttribute('aria-label', 'Tableau des statistiques');
+  } else {
+    wrap.removeAttribute('tabindex');
+    wrap.removeAttribute('role');
+    wrap.removeAttribute('aria-label');
+  }
 }
 let adminSection = 'postes';
 const adminLabels = {

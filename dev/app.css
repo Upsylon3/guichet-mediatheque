@@ -84,6 +84,8 @@ td:last-child button {
   --ink: #172e43;
   --muted: #526270;
   --border: #d2c8b8;
+  /* Contour des champs : au moins 3:1 sur --surface et --bg (WCAG 1.4.11). */
+  --field-border: #887a69;
   --accent: #255770;
   --active: #e1ebe9;
   --sidebar: #172e48;
@@ -100,6 +102,7 @@ td:last-child button {
   --ink: #f4ecdb;
   --muted: #b4c2cb;
   --border: #485865;
+  --field-border: #71838f;
   --accent: #a5cfe0;
   --active: #284453;
   --sidebar: #0e1823;
@@ -328,7 +331,7 @@ body:has(#login:not([hidden])) {
 }
 #adminLoginFields input {
   width: 100%;
-  border-color: var(--border);
+  border-color: var(--field-border);
   background: var(--bg);
   color: var(--ink);
 }
@@ -463,6 +466,16 @@ textarea {
   color: var(--ink);
   border-color: var(--border);
   border-radius: 4px;
+}
+input,
+select,
+textarea {
+  border-color: var(--field-border);
+}
+/* Une longue option ne doit pas élargir une fenêtre au-delà de l’écran (WCAG 1.4.10). */
+dialog form > *,
+label > * {
+  min-width: 0;
 }
 button.primary,
 button[aria-pressed='true'] {
